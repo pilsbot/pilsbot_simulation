@@ -12,7 +12,9 @@ Bridges to ROS: /clock and camera_info through parameter_bridge
 (image_transport, so a compressed transport appears beside each), and the
 OAK's left, right and depth camera_info through scripts/camera_info_relay.py,
 which fixes the stereo baseline. cameras:=false leaves the camera sensors
-out of the URDF and starts neither image_bridge nor the relay.
+out of the URDF and starts neither image_bridge nor the relay. The colour
+cameras run at 15 Hz (color_camera_rate, the robot's: 30), on the mono and
+depth cameras' ticks: fewer renders, a faster sim (README).
 
 world:= takes a name (flat, citysim, citysim_block) or an SDF path. Each
 named world has its spawn point: citysim's is on a road. x, y, z and yaw
@@ -57,6 +59,11 @@ def generate_launch_description():
             'cameras', default_value='true', choices=['true', 'false'],
             description='false: no camera sensors in Gazebo and no camera topics '
                         '(nothing renders, control tests run faster).'),
+        DeclareLaunchArgument(
+            'color_camera_rate', default_value='15', choices=['15', '30'],
+            description="Update rate [Hz] of the colour cameras (OAK colour, CSI). 15 "
+                        "renders them with the mono and depth cameras (15 Hz), which makes "
+                        "the sim faster; 30 is the robot's rate."),
         OpaqueFunction(function=launch_setup),
     ])
 
@@ -167,6 +174,7 @@ def launch_setup(context):
             'use_sim_time': 'true',
             'robot_profile': LaunchConfiguration('robot_profile'),
             'cameras': LaunchConfiguration('cameras'),
+            'color_camera_rate': LaunchConfiguration('color_camera_rate'),
         }.items())
 
     if not cameras:
