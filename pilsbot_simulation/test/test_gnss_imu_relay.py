@@ -62,7 +62,7 @@ def acf(x, lag):
 
 @pytest.fixture(scope='module')
 def gnss_day():
-    """A day of the GNSS error at 1 Hz, seed SEED: (n, 3) east, north, up [m]."""
+    """Run the GNSS error for a day at 1 Hz, seed SEED: (n, 3) east, north, up [m]."""
     gnss_rng, _ = relay.random_streams(SEED)
     model = relay.GnssError(gnss_rng)
     return np.array([model.sample(float(t)) for t in range(24 * 3600)])
@@ -126,7 +126,7 @@ def test_gnss_error_follows_the_time_between_fixes_not_their_count():
 
 @pytest.fixture(scope='module')
 def imu_ten_minutes():
-    """Ten minutes of the IMU error at 100 Hz, seed SEED: (model, gyro, accel, yaw drift)."""
+    """Run the IMU error for ten minutes at 100 Hz, seed SEED: (model, gyro, accel, yaw)."""
     _, imu_rng = relay.random_streams(SEED)
     model = relay.ImuError(imu_rng)
     gyro, accel, yaw = [], [], []
@@ -227,9 +227,12 @@ class Harness:
                         self.imu.get_subscription_count() > 0)
 
     def close(self):
+        if self.executor is None:
+            return
         self.executor.shutdown()
         self.relay.destroy_node()
         self.node.destroy_node()
+        self.executor = None
 
     def spin_until(self, condition, timeout=5.0):
         deadline = time.monotonic() + timeout
@@ -401,8 +404,7 @@ def test_orientation_yaw_drifts_with_sim_time(ros):
 def test_one_imu_message_per_gz_imu_message(ros):
     harness = ros(seed=SEED)
     for k in range(20):
-        harness.imu.publish(gz_imu(0.01 * k))
-    harness.spin_until(lambda: len(harness.imus) >= 20)
+        harness.imu_sample(0.01 * k)
     harness.spin_until(lambda: False, timeout=0.5)
 
     assert len(harness.imus) == 20

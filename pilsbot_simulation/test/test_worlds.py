@@ -25,7 +25,8 @@ SYSTEMS = {
 
 
 def load_sim_launch():
-    spec = importlib.util.spec_from_file_location('sim_launch', PACKAGE / 'launch' / 'sim.launch.py')
+    spec = importlib.util.spec_from_file_location(
+        'sim_launch', PACKAGE / 'launch' / 'sim.launch.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

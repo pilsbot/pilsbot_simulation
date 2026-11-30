@@ -172,7 +172,7 @@ class GnssImuChecks:
                                0.01, delta=0.0005)
 
     def antenna_truth(self):
-        """The gps link's ground-truth position in the world [m], or None."""
+        """Return the gps link's ground-truth position in the world [m], or None."""
         if self.truth is None:
             return None
         try:
@@ -200,6 +200,8 @@ class GnssImuChecks:
         self.assertAlmostEqual(position[2], antenna[2], delta=0.1)
 
     def test_0f_fix_lies_within_the_m8_error_of_gazebos_fix(self):
+        self.fixes.clear()
+        self.gz_fixes.clear()
         self.wait_for(self.fixes, 5, TIMEOUT, '/fix')
         pairs = self.pairs(self.fixes, self.gz_fixes)
         self.assertGreaterEqual(len(pairs), 3, 'no /fix with the stamp of a /gz/navsat')
@@ -213,6 +215,8 @@ class GnssImuChecks:
             self.assertLess(abs(error[2]), 8 * SIGMA_PER_AXIS)
 
     def test_0g_imu_lies_within_the_bno085s_error_of_gazebos_imu(self):
+        self.imus.clear()
+        self.gz_imus.clear()
         self.wait_for(self.imus, 100, TIMEOUT, '/imu/data')
         pairs = self.pairs(self.imus, self.gz_imus)
         self.assertGreaterEqual(len(pairs), 50, 'no /imu/data with the stamp of a /gz/imu')

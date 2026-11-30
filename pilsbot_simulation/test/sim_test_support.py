@@ -50,7 +50,7 @@ GROUND_TRUTH_TOPIC = '/ground_truth/poses'
 
 
 def ground_truth_bridge(world):
-    """A parameter_bridge for the world's (its <world name>) ground truth on GROUND_TRUTH_TOPIC."""
+    """Bridge the ground truth of a world (its <world name>) to GROUND_TRUTH_TOPIC."""
     gz_topic = f'/world/{world}/dynamic_pose/info'
     return Node(
         package='ros_gz_bridge', executable='parameter_bridge', name='ground_truth_bridge',
