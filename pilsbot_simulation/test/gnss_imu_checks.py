@@ -12,7 +12,8 @@
 #   /gz/imu (sim.launch.py's fixed sensor_seed); the yaw drifts at the seed's
 #   gyro bias, with its sign.
 #
-# Ground truth: sim_test_support.ground_truth_bridge in the test's launch.
+# Ground truth: sim_test_support.ground_truth_bridge in the test's launch,
+# read through sim_test_support.GroundTruth.
 from collections import deque
 import importlib.util
 import math
@@ -27,9 +28,8 @@ from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
 from sensor_msgs.msg import Imu, NavSatFix, NavSatStatus
 import tf2_ros
-from tf2_msgs.msg import TFMessage
 
-from sim_test_support import GROUND_TRUTH_TOPIC
+from sim_test_support import GROUND_TRUTH_TOPIC, GroundTruth
 
 # The worlds' origin (pilsbot/pilsbot_vscode_ws#41).
 LAT0, LON0, ALT0 = 53.0758, 8.8072, 0.0
@@ -109,22 +109,15 @@ class GnssImuChecks:
         cls.gz_fixes = deque(maxlen=100)
         cls.imus = deque(maxlen=1000)
         cls.gz_imus = deque(maxlen=1000)
-        cls.truth = None
         node.create_subscription(NavSatFix, '/fix', cls.fixes.append, 10)
         node.create_subscription(NavSatFix, '/gz/navsat', cls.gz_fixes.append,
                                  qos_profile_sensor_data)
         # Reliable, depth 100: no message lost at 100 Hz.
         node.create_subscription(Imu, '/imu/data', cls.imus.append, 100)
         node.create_subscription(Imu, '/gz/imu', cls.gz_imus.append, 100)
-        node.create_subscription(TFMessage, GROUND_TRUTH_TOPIC, cls.on_truth, 10)
+        cls.ground_truth = GroundTruth(node)
         cls.tf_buffer = tf2_ros.Buffer()
         cls.tf_listener = tf2_ros.TransformListener(cls.tf_buffer, node)
-
-    @classmethod
-    def on_truth(cls, message):
-        for transform in message.transforms:
-            if transform.child_frame_id == MODEL:
-                cls.truth = transform.transform
 
     def gnss_spin_until(self, condition, timeout):
         deadline = time.monotonic() + timeout
@@ -189,14 +182,15 @@ class GnssImuChecks:
 
     def antenna_truth(self):
         """Return the gps link's ground-truth position in the world [m], or None."""
-        if self.truth is None:
+        truth = self.ground_truth.latest(MODEL)
+        if truth is None:
             return None
         try:
             offset = self.tf_buffer.lookup_transform(
                 'base_footprint', 'gps', Time(), timeout=Duration(seconds=0.0))
         except tf2_ros.TransformException:
             return None
-        t, r = self.truth.translation, self.truth.rotation
+        t, r = truth.transform.translation, truth.transform.rotation
         o = offset.transform.translation
         return np.array([t.x, t.y, t.z]) + rotate((r.x, r.y, r.z, r.w), (o.x, o.y, o.z))
 
