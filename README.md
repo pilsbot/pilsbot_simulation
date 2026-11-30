@@ -28,6 +28,7 @@ The controllers become active a few seconds of sim time after the launch (the ha
 | `robot_profile` | `pilsbot` | profile name shipped with `pilsbot_description`, or a path |
 | `x`, `y`, `z`, `yaw` | the world's spawn point | spawn pose [m, rad]; each one given overrides the world's value alone |
 | `cameras` | `true` | `false`: no camera sensors in the URDF (passed through bringup to xacro), no camera topics; nothing renders |
+| `color_camera_rate` | `15` | update rate [Hz] of the colour cameras (OAK colour, CSI): `15` or `30`, the robot's (see below) |
 
 Arguments of `pilsbot_bringup` and the driver launch files pass through, e.g. `foxglove:=false` or `joystick_device_name:=...`.
 
@@ -43,6 +44,19 @@ Arguments of `pilsbot_bringup` and the driver launch files pass through, e.g. `f
 Any other name fails the launch with the list of names. In both citysim worlds the robot spawns on `road_x_3` in the right lane, heading along the road (+x), 2 cm above the street (street level is 5.01 m).
 
 citysim is slower than the flat world: with the cameras on, the full city runs at about 0.2 of real time on a laptop, the block at about 0.23; the controllers become active within about a minute of the launch (35–70 s measured in the full city). `cameras:=false` makes either faster when no images are needed.
+
+**The colour cameras run at 15 Hz in the sim**, half the robot's 30 fps; `color_camera_rate:=30` gives the robot's rate. Each step at which a sensor is due waits for the render thread, so the number of render ticks costs more than the size of the images: at 15 Hz the colour cameras render on the mono and depth cameras' ticks (15 Hz), half as many as before. Full city, headless, 4 ms physics step, mean of 2 runs on a desktop (GTX 1080):
+
+| cameras | RTF |
+|---|---|
+| all, colour at 30 Hz | 0.68 |
+| all, colour at 15 Hz (default) | 0.90 |
+| all, colour at 20 Hz, mono and depth at 10 Hz | 0.87 |
+| without the colour cameras | 0.95 |
+| without the stereo pair and depth | 0.89 |
+| `cameras:=false` | 1.0 (single run) |
+
+Through the argument (2 more runs each): 0.85 with the default 15 Hz, 0.66 with `color_camera_rate:=30`. The mono and depth cameras stay at the robot's 15 Hz, so `pilsbot_navigation`'s stereo pairing (0.03 s, half their frame period) is unchanged.
 
 **First launch of citysim:** its 54 external models (buildings, trees, cars, street furniture) come from [Gazebo Fuel](https://app.gazebosim.org/OpenRobotics) and are downloaded to `~/.ignition/fuel` on first use: about 110 MB, two minutes, during which Gazebo shows no world yet and the robot is not spawned. Later launches load from that cache (about 20 s for the full city). Without a network, the models are not in the cache and the city cannot load.
 

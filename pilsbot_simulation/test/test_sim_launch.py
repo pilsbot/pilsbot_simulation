@@ -299,6 +299,25 @@ def test_cameras_are_on_by_default():
     assert len(nodes(actions, 'image_bridge')) == 1
 
 
+def test_the_colour_cameras_run_at_15_hz_by_default():
+    # On the mono and depth cameras' ticks: fewer renders (README).
+    context, actions = expand()
+
+    assert includes(context, actions)['pilsbot_bringup']['color_camera_rate'] == '15'
+
+
+def test_color_camera_rate_30_reaches_bringup():
+    context, actions = expand(color_camera_rate='30')
+
+    assert includes(context, actions)['pilsbot_bringup']['color_camera_rate'] == '30'
+
+
+@pytest.mark.parametrize('value', ['', '20', '15.0'])
+def test_an_unknown_color_camera_rate_fails_the_launch(value):
+    with pytest.raises(RuntimeError, match='"color_camera_rate"'):
+        expand(color_camera_rate=value)
+
+
 def test_image_bridge_bridges_the_robots_image_topics_on_sim_time():
     context, actions = expand(cameras='true')
 
@@ -354,7 +373,7 @@ def test_starts_the_robot_stack_through_bringup_with_gazebo_hardware_and_sim_tim
 
     assert includes(context, actions)['pilsbot_bringup'] == {
         'hardware': 'gazebo', 'use_sim_time': 'true', 'robot_profile': 'pilsbot',
-        'cameras': 'true'}
+        'cameras': 'true', 'color_camera_rate': '15'}
 
 
 def test_robot_profile_reaches_bringup():
