@@ -1,0 +1,8 @@
+variant | heading error at start | n | pos err [m] / |heading err| [deg] at 10, 20, 30, 40 m (median, worst) | worst after 20 m | converged (<=3 m, <=10 deg until end) by
+E track init @20 m, IMU, q_yaw 1e-3      | -135 | 5 | 10.2/37 (10.8/173) | 5.5/6 (22.2/174) | 2.6/2 (3.6/4) | 3.1/2 (3.4/7) | 22.9 m / 174 deg | heading [6.1, 14.1, 18.1, 21.0, 21.0] m; pos [0.0, inf, inf, inf, inf] m
+E track init @20 m, IMU, q_yaw 1e-3      |   +0 | 5 | 1.8/2 (4.7/12) | 2.3/3 (4.5/5) | 2.6/1 (3.6/4) | 3.1/2 (3.4/7) | 4.5 m / 7 deg | heading [3.1, 3.1, 4.1, 4.1, 13.1] m; pos [0.0, inf, inf, inf, inf] m
+E track init @20 m, IMU, q_yaw 1e-3      |  +90 | 5 | 1.7/3 (4.1/13) | 2.5/4 (4.6/10) | 2.6/2 (3.6/4) | 3.0/2 (3.4/7) | 4.6 m / 10 deg | heading [3.1, 6.1, 11.1, 14.1, 21.0] m; pos [0.0, inf, inf, inf, inf] m
+E track init @20 m, IMU, q_yaw 1e-3      | +180 | 5 | 9.7/135 (17.2/172) | 19.6/80 (22.4/170) | 2.6/1 (4.2/5) | 3.1/1 (3.7/7) | 24.0 m / 170 deg | heading [18.0, 21.0, 21.0, 21.0, 21.0] m; pos [7.1, inf, inf, inf, inf] m
+F track init @20 m, no IMU, q_yaw 1e-3   |  +90 | 3 | 1.2/4 (2.4/32) | 2.5/5 (4.3/10) | 2.6/2 (4.2/5) | 3.4/2 (3.7/2) | 5.0 m / 10 deg | heading [3.0, 16.0, 21.0] m; pos [0.0, inf, inf] m
+F track init @20 m, no IMU, q_yaw 1e-3   | +180 | 3 | 12.6/125 (13.0/174) | 14.2/61 (22.6/167) | 2.5/4 (3.6/4) | 3.0/2 (3.4/2) | 23.2 m / 167 deg | heading [14.1, 21.0, 21.0] m; pos [20.0, inf, inf] m
+G start_heading given, q_yaw 1e-3        |   +0 | 5 | 1.3/1 (5.1/4) | 1.7/2 (4.6/4) | 2.4/3 (3.7/6) | 2.7/1 (3.5/10) | 4.6 m / 11 deg | heading [0.0, 0.0, 0.0, 0.0, 48.7] m; pos [0.0, inf, inf, inf, inf] m

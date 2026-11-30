@@ -1,0 +1,6 @@
+after  5 m: |heading error| median 8.8 deg, 95% 26.4, max 52.7 (n=500)
+after 10 m: |heading error| median 4.6 deg, 95% 12.7, max 22.3 (n=500)
+after 15 m: |heading error| median 3.5 deg, 95% 10.0, max 14.2 (n=500)
+after 20 m: |heading error| median 2.8 deg, 95% 7.3, max 12.7 (n=500)
+after 30 m: |heading error| median 2.3 deg, 95% 6.2, max 12.5 (n=500)
+after 40 m: |heading error| median 2.2 deg, 95% 5.4, max 9.8 (n=500)

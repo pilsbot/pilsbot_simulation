@@ -1,0 +1,6 @@
+ 17:40:19 up 4 days, 23:56,  1 user,  load average: 0,55, 1,17, 3,24
+base_cam overlay=0 cameras=true: RTF median 0.198 min 0.194 max 0.201 n 9
+spike_cam overlay=1 cameras=true: RTF median 0.194 min 0.180 max 0.198 n 9
+base_nocam overlay=0 cameras=false: RTF median 0.952 min 0.934 max 0.956 n 9
+spike_nocam overlay=1 cameras=false: RTF median 0.880 min 0.862 max 0.887 n 9
+ 17:49:32 up 5 days, 5 min,  1 user,  load average: 4,88, 3,84, 3,78

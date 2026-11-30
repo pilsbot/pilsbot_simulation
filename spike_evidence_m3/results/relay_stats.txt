@@ -1,0 +1,6 @@
+received 7200/7200; covariance type 2 var_e 4.500 frame gps
+east mean -0.44 std 2.07; north mean -0.09 std 1.86 m
+horizontal error: CEP(50%) 2.24 m, 68% 2.94, 95% 5.07, max 7.70; rms 2.82
+autocorrelation east/north at lag [s]: 1: 0.97/0.96, 5: 0.94/0.92, 10: 0.90/0.88, 30: 0.74/0.70, 60: 0.54/0.51, 120: 0.27/0.25, 240: 0.01/0.08, 480: 0.01/0.08
+1/e autocorrelation time (east): 94 s
+fix-to-fix change std: east 0.50 north 0.50 m (jitter)

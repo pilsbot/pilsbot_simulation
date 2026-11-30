@@ -1,0 +1,7 @@
+ENU (    0.0,     0.0) -> lat 53.07580000 lon 8.80720000 -> fromLL map (    0.000,     0.000, 0.00) [dx +0.000 dy +0.000] -> toLL round trip error (+0.0000, -0.0000) m
+ENU (  100.0,     0.0) -> lat 53.07580000 lon 8.80869210 -> fromLL map (   99.960,     0.001, 0.00) [dx -0.040 dy +0.001] -> toLL round trip error (+0.0000, +0.0000) m
+ENU (    0.0,   100.0) -> lat 53.07669857 lon 8.80720000 -> fromLL map (    0.000,    99.960, 0.00) [dx +0.000 dy -0.040] -> toLL round trip error (+0.0000, +0.0000) m
+ENU ( -100.0,     0.0) -> lat 53.07580000 lon 8.80570790 -> fromLL map (  -99.960,     0.001, 0.00) [dx +0.040 dy +0.001] -> toLL round trip error (+0.0000, +0.0000) m
+ENU (  -35.0,    -1.8) -> lat 53.07578383 lon 8.80667776 -> fromLL map (  -34.986,    -1.799, 0.00) [dx +0.014 dy +0.001] -> toLL round trip error (+0.0000, -0.0000) m
+ENU (  500.0,   500.0) -> lat 53.08029286 lon 8.81466051 -> fromLL map (  499.749,   499.827, 0.00) [dx -0.251 dy -0.173] -> toLL round trip error (+0.0000, +0.0000) m
+ENU ( 1000.0,     0.0) -> lat 53.07580000 lon 8.82212101 -> fromLL map (  999.602,     0.104, 0.00) [dx -0.398 dy +0.104] -> toLL round trip error (+0.0000, -0.0000) m

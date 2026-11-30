@@ -1,0 +1,31 @@
+circles1
+  v 1.0 steer +0.000   9.7 s: dist odom   9.37 gt   9.42 ( -0.5 %) | dyaw odom    -0.0 gt    -0.0 (  -0.0 deg, -152.7 %) | max steer err 0.000
+  v 0.8 steer -0.300   7.3 s: dist odom   6.90 gt   0.47 (+1373.5 %) | dyaw odom  -380.9 gt    +4.6 (-385.5 deg, -8443.9 %) | max steer err 1.280
+  v 0.8 steer +0.000   3.6 s: dist odom   4.27 gt   0.39 (+1007.1 %) | dyaw odom  -238.8 gt    +5.6 (-244.3 deg, -4387.9 %) | max steer err 1.580
+  v 0.8 steer +0.300  16.0 s: dist odom  10.68 gt  10.51 ( +1.6 %) | dyaw odom  -287.5 gt  -280.5 (  -7.0 deg,  -2.5 %) | max steer err 1.014
+  v 0.5 steer +0.000   7.7 s: dist odom   3.86 gt   3.87 ( -0.2 %) | dyaw odom    +0.1 gt    +0.1 (  +0.0 deg,  +0.8 %) | max steer err 0.000
+  v 1.0 steer -0.150  28.5 s: dist odom  37.26 gt   5.32 (+600.0 %) | dyaw odom  -377.7 gt   +61.4 (-439.2 deg, -714.8 %) | max steer err 1.430
+  v 1.0 steer +0.150  13.6 s: dist odom  10.51 gt   9.58 ( +9.7 %) | dyaw odom  -214.3 gt  -146.1 ( -68.2 deg, -46.7 %) | max steer err 1.511
+  v 1.0 steer +0.000   3.1 s: dist odom   3.04 gt   3.04 ( -0.0 %) | dyaw odom    +0.0 gt    +0.0 (  -0.0 deg,  -2.2 %) | max steer err 0.000
+circles2
+  v 0.4 steer +0.000   8.7 s: dist odom   3.47 gt   3.47 ( -0.0 %) | dyaw odom    -0.0 gt    +0.0 (  -0.0 deg, -11.1 %) | max steer err 0.000
+  v 0.4 steer -0.300  34.4 s: dist odom  13.00 gt  13.01 ( -0.0 %) | dyaw odom  +344.4 gt  +344.5 (  -0.1 deg,  -0.0 %) | max steer err 0.005
+  v 0.8 steer +0.000   2.1 s: dist odom   1.66 gt   1.67 ( -0.3 %) | dyaw odom    -0.1 gt    -0.1 (  -0.0 deg,  -0.2 %) | max steer err 0.001
+  v 0.8 steer -0.150  34.0 s: dist odom  26.60 gt  26.61 ( -0.0 %) | dyaw odom  +343.8 gt  +344.4 (  -0.6 deg,  -0.2 %) | max steer err 0.003
+  v 1.0 steer -0.111   4.8 s: dist odom   7.65 gt   0.38 (+1889.6 %) | dyaw odom  +304.1 gt   +19.0 (+285.1 deg, +1501.1 %) | max steer err 0.998
+  v 1.0 steer +0.111   6.0 s: dist odom   6.89 gt   0.25 (+2678.8 %) | dyaw odom  +220.6 gt    +6.6 (+214.0 deg, +3222.1 %) | max steer err 1.469
+  v 1.0 steer +0.000   7.7 s: dist odom   5.02 gt   3.55 (+41.3 %) | dyaw odom  +118.4 gt   +23.9 ( +94.5 deg, +395.5 %) | max steer err 1.580
+  v 0.4 steer +0.300  25.6 s: dist odom  10.38 gt   9.21 (+12.6 %) | dyaw odom  -335.1 gt  -246.2 ( -89.0 deg, -36.1 %) | max steer err 0.460
+block0
+  v 1.0 steer +0.000  15.5 s: dist odom  15.23 gt  15.23 ( +0.0 %) | dyaw odom    -0.0 gt    +0.0 (  -0.0 deg, -295.9 %) | max steer err 0.000
+  v 1.0 steer -0.111   7.9 s: dist odom   7.82 gt   7.82 ( -0.0 %) | dyaw odom   +74.4 gt   +74.8 (  -0.4 deg,  -0.6 %) | max steer err 0.002
+  v 1.0 steer +0.000  20.1 s: dist odom  20.04 gt  20.04 ( -0.0 %) | dyaw odom    -0.0 gt    -0.0 (  +0.0 deg, +34.4 %) | max steer err 0.000
+circles_base
+  v 1.0 steer +0.000   9.7 s: dist odom   9.42 gt   9.41 ( +0.1 %) | dyaw odom    -0.0 gt    -0.0 (  -0.0 deg, -148.4 %) | max steer err 0.000
+  v 0.8 steer -0.300   7.2 s: dist odom   6.80 gt   0.46 (+1381.4 %) | dyaw odom  -376.6 gt    +4.5 (-381.1 deg, -8453.9 %) | max steer err 1.280
+  v 0.8 steer +0.000   6.3 s: dist odom   4.01 gt   3.93 ( +2.0 %) | dyaw odom    -4.2 gt    +1.8 (  -6.0 deg, -327.8 %) | max steer err 0.879
+  v 0.8 steer +0.300  16.9 s: dist odom  12.40 gt  12.42 ( -0.1 %) | dyaw odom  -328.3 gt  -328.9 (  +0.6 deg,  +0.2 %) | max steer err 0.006
+  v 0.5 steer +0.000   7.8 s: dist odom   3.87 gt   3.87 ( +0.1 %) | dyaw odom    +0.0 gt    +0.0 (  -0.0 deg,  -0.7 %) | max steer err 0.000
+  v 1.0 steer -0.150  27.3 s: dist odom  26.58 gt  26.59 ( -0.0 %) | dyaw odom  +343.6 gt  +344.4 (  -0.7 deg,  -0.2 %) | max steer err 0.004
+  v 1.0 steer +0.150  27.0 s: dist odom  26.25 gt  26.26 ( -0.0 %) | dyaw odom  -339.6 gt  -339.9 (  +0.3 deg,  +0.1 %) | max steer err 0.003
+  v 1.0 steer +0.000   3.0 s: dist odom   3.02 gt   3.03 ( -0.5 %) | dyaw odom    +0.0 gt    +0.0 (  -0.0 deg,  -3.6 %) | max steer err 0.000

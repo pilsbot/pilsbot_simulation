@@ -1,0 +1,5 @@
+gz navsat vs GT antenna (local tangent ENU at origin): n=65 mean 0.001 m max 0.003 m; mean de +0.000 dn +0.000
+/fix - /gz/navsat: n=67 mean e -2.21 n -3.28; std e 0.95 n 0.50; horizontal median 4.11 max 5.65
+fix rate: dt median 1.0 stamps [127. 128. 129.]
+imu: n 6725 rate 100.0 Hz; wz noise std 0.0099 mean -1.88e-04
+GT yaw start/end deg -0.0 93.55  gz imu yaw start/end -0.0 93.55

@@ -1,0 +1,3 @@
+[rtabmap-2] [INFO] [1796055441.953872970] [rtabmap.rtabmap]: Setting RTAB-Map parameter "Optimizer/PriorsIgnored"="false" (rosparam)
+[rtabmap-2] [INFO] [1796055441.954067312] [rtabmap.rtabmap]: Setting RTAB-Map parameter "Optimizer/Strategy"="1" (rosparam)
+[rtabmap-2] [ INFO] (2026-11-30 17:17:57.243) Memory.cpp:6984::createSignature() Added GPS origin: long=8.807006 lat=53.075625 alt=6.753045 bearing=0.000000 error=4.242641
