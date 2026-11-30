@@ -36,11 +36,11 @@ Arguments of `pilsbot_bringup` and the driver launch files pass through, e.g. `f
 | `world` | SDF | spawn point (`x`, `y`, `z`, `yaw`) | |
 |---|---|---|---|
 | `flat` (default) | `worlds/flat.sdf` | `0`, `0`, `0.02`, `0` | flat ground: tests and control work |
-| `citysim` | citysim's `worlds/simple_city.sdf` | `-35`, `-1.8`, `5.03`, `0` | the full city: streets, houses, trees, parked cars, walking people |
-| `citysim_block` | citysim's `worlds/simple_city_block.sdf` | `-35`, `-1.8`, `5.03`, `0` | a block of the city around the spawn road, for perception and mapping |
+| `citysim` | citysim's `worlds/simple_city_merged.sdf` | `-35`, `-1.8`, `5.03`, `0` | the full city: streets, houses, trees, parked cars, walking people |
+| `citysim_block` | citysim's `worlds/simple_city_block_merged.sdf` | `-35`, `-1.8`, `5.03`, `0` | a block of the city around the spawn road, for perception and mapping |
 | a path, e.g. `/home/me/my.sdf` | that file | `0`, `0`, `0.02`, `0` | a value with a `/` or ending in `.sdf` or `.world`; a bare file name is looked up on Gazebo's resource path |
 
-Any other name fails the launch with the list of names. In both citysim worlds the robot spawns on `road_x_3` in the right lane, heading along the road (+x), 2 cm above the street (street level is 5.01 m).
+Any other name fails the launch with the list of names. Both citysim worlds are citysim's merged worlds: generated from `simple_city.sdf` and `simple_city_block.sdf`, with the static scenery folded into one model so that the city runs faster (citysim's README). They look and collide the same; the moving cars and the traffic lights stay models. In both citysim worlds the robot spawns on `road_x_3` in the right lane, heading along the road (+x), 2 cm above the street (street level is 5.01 m).
 
 citysim is slower than the flat world: with the cameras on, the full city runs at about 0.2 of real time on a laptop, the block at about 0.23; the controllers become active within about a minute of the launch (35–70 s measured in the full city). `cameras:=false` makes either faster when no images are needed.
 

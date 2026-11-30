@@ -113,8 +113,8 @@ def test_starts_gazebo_running_with_the_flat_world_by_default():
 
 @pytest.mark.parametrize('world, package, sdf', [
     ('flat', 'pilsbot_simulation', 'flat.sdf'),
-    ('citysim', 'citysim', 'simple_city.sdf'),
-    ('citysim_block', 'citysim', 'simple_city_block.sdf')])
+    ('citysim', 'citysim', 'simple_city_merged.sdf'),
+    ('citysim_block', 'citysim', 'simple_city_block_merged.sdf')])
 def test_world_names_resolve_to_installed_world_files(world, package, sdf):
     # citysim: the full city; citysim_block: the cropped block around the
     # spawn road (pilsbot/pilsbot_simulation#7).

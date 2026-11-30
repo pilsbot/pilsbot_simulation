@@ -70,8 +70,10 @@ CITYSIM_SPAWN = {'x': '-35.0', 'y': '-1.8', 'z': '5.03', 'yaw': '0.0'}
 # world:= names: (package, SDF file in its share directory, spawn point).
 WORLDS = {
     'flat': ('pilsbot_simulation', 'worlds/flat.sdf', FLAT_SPAWN),
-    'citysim': ('citysim', 'worlds/simple_city.sdf', CITYSIM_SPAWN),
-    'citysim_block': ('citysim', 'worlds/simple_city_block.sdf', CITYSIM_SPAWN),
+    # The merged worlds: citysim's static scenery folded into one model, which
+    # runs faster (citysim's README, tools/merge_static_models.py).
+    'citysim': ('citysim', 'worlds/simple_city_merged.sdf', CITYSIM_SPAWN),
+    'citysim_block': ('citysim', 'worlds/simple_city_block_merged.sdf', CITYSIM_SPAWN),
 }
 
 
