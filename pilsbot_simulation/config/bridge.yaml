@@ -1,6 +1,7 @@
 # ros_gz_bridge parameter_bridge with cameras:=true: Gazebo -> ROS only.
-# /clock and the camera_info of the cameras in pilsbot_description's
-# hardware:=gazebo URDF (pilsbot.gazebo.urdf.xacro lists their gz topics).
+# /clock, the GNSS and IMU, and the camera_info of the cameras in
+# pilsbot_description's hardware:=gazebo URDF (pilsbot.gazebo.urdf.xacro
+# lists their gz topics).
 # The images go through ros_gz_image's image_bridge (sim.launch.py), and
 # Gazebo's point cloud not at all: it is x-forward data under an
 # optical-frame header (pilsbot/pilsbot_simulation#4).
@@ -10,6 +11,20 @@
   gz_topic_name: /clock
   ros_type_name: rosgraph_msgs/msg/Clock
   gz_type_name: ignition.msgs.Clock
+  direction: GZ_TO_ROS
+
+# GNSS and IMU (pilsbot_description's navsat on gps and imu on imu_link),
+# noise-free: scripts/gnss_imu_relay.py adds the u-blox M8's and the BNO085's
+# errors and publishes /fix and /imu/data under the robot's names.
+- ros_topic_name: /gz/navsat
+  gz_topic_name: navsat
+  ros_type_name: sensor_msgs/msg/NavSatFix
+  gz_type_name: ignition.msgs.NavSat
+  direction: GZ_TO_ROS
+- ros_topic_name: /gz/imu
+  gz_topic_name: imu
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: ignition.msgs.IMU
   direction: GZ_TO_ROS
 
 # OAK-D Lite (names of the Humble pilsbot_depthai mjpeg_node). Gazebo puts

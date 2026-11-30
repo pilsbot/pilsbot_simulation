@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!-- Default world of sim.launch.py: flat ground, and two boxes for the
-     cameras, away from the driving area around the spawn point. -->
+     cameras, away from the driving area around the spawn point. At Bremen
+     Marktplatz, like citysim's worlds. -->
 <sdf version="1.8">
   <world name="flat">
     <physics name="1ms" type="ignored">
@@ -13,6 +14,20 @@
     <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
       <render_engine>ogre2</render_engine>
     </plugin>
+    <!-- The systems of the robot's GNSS (navsat) and IMU sensors. -->
+    <plugin filename="ignition-gazebo-navsat-system" name="ignition::gazebo::systems::NavSat"/>
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+
+    <!-- The world at Bremen Marktplatz, the sim's site origin, as citysim's
+         (pilsbot/pilsbot_vscode_ws#41): ENU, x east, y north, heading 0. -->
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>53.0758</latitude_deg>
+      <longitude_deg>8.8072</longitude_deg>
+      <elevation>0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
 
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>

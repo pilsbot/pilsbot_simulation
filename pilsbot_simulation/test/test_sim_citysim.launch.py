@@ -1,6 +1,8 @@
 # Headless end-to-end test of world:=citysim_block: the robot spawns on the
 # road at its default pose, the controllers come up, and it drives along the
-# road on the street, without falling through it or leaving its lane.
+# road on the street, without falling through it or leaving its lane. Before
+# that, while the robot stands at its spawn point, the GNSS and IMU checks of
+# test_sim_gnss_imu.launch.py (gnss_imu_checks.py) run here too.
 #
 # Opt-in: it runs only with PILSBOT_CITYSIM_TESTS=1. citysim's Fuel models
 # must be in the Fuel cache (~/.ignition/fuel) or downloadable (about 110 MB,
@@ -29,8 +31,9 @@ import rclpy
 from rclpy.parameter import Parameter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sim_test_support import gazebo_unavailable, NothingLeftBehind, PARTITION, \
-    partition_actions, sim_launch_file  # noqa: E402, I100
+from gnss_imu_checks import GnssImuChecks  # noqa: E402, I100
+from sim_test_support import gazebo_unavailable, ground_truth_bridge, NothingLeftBehind, \
+    PARTITION, partition_actions, sim_launch_file  # noqa: E402, I100
 
 
 def citysim_unavailable():
@@ -62,6 +65,7 @@ def generate_test_description():
             PythonLaunchDescriptionSource(str(sim_launch_file())),
             launch_arguments={'world': 'citysim_block', 'gui': 'false',
                               'foxglove': 'false', 'cameras': 'false'}.items()),
+        ground_truth_bridge('citysim_block'),
         launch_testing.actions.ReadyToTest(),
     ])
 
@@ -81,8 +85,8 @@ def model_pose(model):
     return x, y, z, yaw
 
 
-class TestSimCitysim(unittest.TestCase):
-    """Runs in name order: on the road, the controllers come up, then drive."""
+class TestSimCitysim(GnssImuChecks, unittest.TestCase):
+    """Runs in name order: GNSS and IMU, the controllers come up, on the road, then drive."""
 
     @classmethod
     def setUpClass(cls):
@@ -94,6 +98,7 @@ class TestSimCitysim(unittest.TestCase):
         cls.command = cls.node.create_publisher(AckermannDriveStamped, COMMAND_TOPIC, 10)
         cls.list_controllers = cls.node.create_client(
             ListControllers, '/controller_manager/list_controllers')
+        cls.setup_gnss_imu(cls.node)
 
     @classmethod
     def tearDownClass(cls):

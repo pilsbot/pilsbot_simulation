@@ -16,6 +16,12 @@ out of the URDF and starts neither image_bridge nor the relay. The colour
 cameras run at 15 Hz (color_camera_rate, the robot's: 30), on the mono and
 depth cameras' ticks: fewer renders, a faster sim (README).
 
+GNSS and IMU: parameter_bridge carries Gazebo's noise-free navsat and imu to
+/gz/navsat and /gz/imu, and scripts/gnss_imu_relay.py publishes the robot's
+/fix (frame gps) and /imu/data (frame imu_link) with the u-blox M8's and the
+BNO085's errors and covariances. sensor_seed fixes the errors (a fixed
+default: runs are deterministic), sensor_errors:=false switches them off.
+
 world:= takes a name (flat, citysim, citysim_block) or an SDF path. Each
 named world has its spawn point: citysim's is on a road. x, y, z and yaw
 override it one by one.
@@ -24,6 +30,7 @@ Arguments of pilsbot_bringup (e.g. foxglove:=false) pass through.
 """
 
 import os
+import re
 import shlex
 
 from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
@@ -64,6 +71,14 @@ def generate_launch_description():
             description="Update rate [Hz] of the colour cameras (OAK colour, CSI). 15 "
                         "renders them with the mono and depth cameras (15 Hz), which makes "
                         "the sim faster; 30 is the robot's rate."),
+        DeclareLaunchArgument(
+            'sensor_seed', default_value='0',
+            description='Seed of the GNSS and IMU errors (a non-negative integer). The '
+                        'fixed default makes every run the same.'),
+        DeclareLaunchArgument(
+            'sensor_errors', default_value='true', choices=['true', 'false'],
+            description='false: /fix and /imu/data without the M8 and BNO085 errors '
+                        '(Gazebo\'s exact values, same covariances), for debugging.'),
         OpaqueFunction(function=launch_setup),
     ])
 
@@ -122,8 +137,17 @@ def image_transport_plugins():
             for topic, transport in IMAGE_TRANSPORTS.items()}
 
 
+def sensor_seed(value):
+    """Return the sensor_seed argument as an int."""
+    if re.fullmatch('[0-9]+', value) is None:
+        raise RuntimeError(
+            f'Launch argument "sensor_seed" must be a non-negative integer, not "{value}".')
+    return int(value)
+
+
 def launch_setup(context):
     cameras = LaunchConfiguration('cameras').perform(context) == 'true'
+    seed = sensor_seed(LaunchConfiguration('sensor_seed').perform(context))
     world, spawn_point = resolve_world(LaunchConfiguration('world').perform(context))
     spawn_pose = {name: LaunchConfiguration(name).perform(context) or default
                   for name, default in spawn_point.items()}
@@ -177,8 +201,16 @@ def launch_setup(context):
             'color_camera_rate': LaunchConfiguration('color_camera_rate'),
         }.items())
 
+    gnss_imu_relay = Node(
+        package='pilsbot_simulation', executable='gnss_imu_relay.py', output='screen',
+        parameters=[{
+            'use_sim_time': True,
+            'seed': seed,
+            'errors': LaunchConfiguration('sensor_errors').perform(context) == 'true',
+        }])
+
     if not cameras:
-        return [gazebo, spawn, bridge, robot]
+        return [gazebo, spawn, bridge, gnss_imu_relay, robot]
 
     image_bridge = Node(
         package='ros_gz_image', executable='image_bridge', output='screen',
@@ -189,4 +221,4 @@ def launch_setup(context):
         package='pilsbot_simulation', executable='camera_info_relay.py', output='screen',
         parameters=[{'use_sim_time': True}])
 
-    return [gazebo, spawn, bridge, image_bridge, camera_info_relay, robot]
+    return [gazebo, spawn, bridge, gnss_imu_relay, image_bridge, camera_info_relay, robot]

@@ -1,8 +1,22 @@
 # ros_gz_bridge parameter_bridge with cameras:=false: bridge.yaml without the
-# cameras, whose sensors are not in the URDF then.
+# cameras, whose sensors are not in the URDF then (the GNSS and IMU are).
 # test/test_bridge_config.py checks it against the URDF.
 - ros_topic_name: /clock
   gz_topic_name: /clock
   ros_type_name: rosgraph_msgs/msg/Clock
   gz_type_name: ignition.msgs.Clock
+  direction: GZ_TO_ROS
+
+# GNSS and IMU (pilsbot_description's navsat on gps and imu on imu_link),
+# noise-free: scripts/gnss_imu_relay.py adds the u-blox M8's and the BNO085's
+# errors and publishes /fix and /imu/data under the robot's names.
+- ros_topic_name: /gz/navsat
+  gz_topic_name: navsat
+  ros_type_name: sensor_msgs/msg/NavSatFix
+  gz_type_name: ignition.msgs.NavSat
+  direction: GZ_TO_ROS
+- ros_topic_name: /gz/imu
+  gz_topic_name: imu
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: ignition.msgs.IMU
   direction: GZ_TO_ROS

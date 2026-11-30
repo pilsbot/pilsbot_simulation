@@ -366,6 +366,52 @@ def test_an_unknown_cameras_value_fails_the_launch(value):
         expand(cameras=value)
 
 
+# --- GNSS and IMU ---------------------------------------------------------------
+
+@pytest.mark.parametrize('cameras', ['true', 'false'])
+def test_the_gnss_imu_relay_runs_on_sim_time_with_or_without_cameras(cameras):
+    # /fix and /imu/data come from it: the gz sensors are noise-free.
+    context, actions = expand(cameras=cameras)
+
+    [relay] = nodes(actions, 'gnss_imu_relay.py')
+    assert relay.node_package == 'pilsbot_simulation'
+    assert node_parameters(context, relay)['use_sim_time'] is True
+
+
+def relay_parameters(**arguments):
+    context, actions = expand(**arguments)
+    [relay] = nodes(actions, 'gnss_imu_relay.py')
+    return node_parameters(context, relay)
+
+
+def test_the_sensor_errors_have_a_fixed_seed_by_default():
+    # Deterministic runs: the launch tests' tolerances hold for this seed.
+    parameters = relay_parameters()
+
+    assert parameters['seed'] == 0
+    assert parameters['errors'] is True
+
+
+def test_sensor_seed_reaches_the_relay_as_an_integer():
+    assert relay_parameters(sensor_seed='42')['seed'] == 42
+
+
+@pytest.mark.parametrize('value', ['', '-1', '1.5', 'one'])
+def test_a_sensor_seed_that_is_no_non_negative_integer_fails_the_launch(value):
+    with pytest.raises(RuntimeError, match='"sensor_seed"'):
+        expand(sensor_seed=value)
+
+
+def test_sensor_errors_false_switches_the_relays_errors_off():
+    assert relay_parameters(sensor_errors='false')['errors'] is False
+
+
+@pytest.mark.parametrize('value', ['', 'off', 'False'])
+def test_an_unknown_sensor_errors_value_fails_the_launch(value):
+    with pytest.raises(RuntimeError, match='"sensor_errors"'):
+        expand(sensor_errors=value)
+
+
 # --- The robot's stack --------------------------------------------------------
 
 def test_starts_the_robot_stack_through_bringup_with_gazebo_hardware_and_sim_time():
@@ -384,8 +430,9 @@ def test_robot_profile_reaches_bringup():
 
 
 @pytest.mark.parametrize('cameras, sim_nodes', [
-    ('true', {'create', 'parameter_bridge', 'image_bridge', 'camera_info_relay.py'}),
-    ('false', {'create', 'parameter_bridge'})])
+    ('true', {'create', 'parameter_bridge', 'gnss_imu_relay.py', 'image_bridge',
+              'camera_info_relay.py'}),
+    ('false', {'create', 'parameter_bridge', 'gnss_imu_relay.py'})])
 def test_starts_nothing_the_robot_stack_starts_itself(cameras, sim_nodes):
     # robot_state_publisher, the controller manager, the spawners and the
     # activator come from bringup, as on the robot.
