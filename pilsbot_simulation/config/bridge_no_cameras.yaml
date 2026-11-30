@@ -6,3 +6,17 @@
   ros_type_name: rosgraph_msgs/msg/Clock
   gz_type_name: ignition.msgs.Clock
   direction: GZ_TO_ROS
+
+# SPIKE pilsbot/pilsbot_simulation#19: GNSS and IMU (pilsbot_description's
+# gps and imu_link sensors), noise-free; scripts/gnss_imu_relay.py adds the
+# M8/BNO085 errors and publishes /fix and /imu/data.
+- ros_topic_name: /gz/navsat
+  gz_topic_name: navsat
+  ros_type_name: sensor_msgs/msg/NavSatFix
+  gz_type_name: ignition.msgs.NavSat
+  direction: GZ_TO_ROS
+- ros_topic_name: /gz/imu
+  gz_topic_name: imu
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: ignition.msgs.IMU
+  direction: GZ_TO_ROS

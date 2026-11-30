@@ -57,6 +57,8 @@ def generate_launch_description():
             'cameras', default_value='true', choices=['true', 'false'],
             description='false: no camera sensors in Gazebo and no camera topics '
                         '(nothing renders, control tests run faster).'),
+        DeclareLaunchArgument('relay_seed', default_value='0',
+                              description='SPIKE: seed of the GNSS/IMU error relay.'),
         OpaqueFunction(function=launch_setup),
     ])
 
@@ -169,8 +171,14 @@ def launch_setup(context):
             'cameras': LaunchConfiguration('cameras'),
         }.items())
 
+    # SPIKE pilsbot/pilsbot_simulation#19: /fix and /imu/data with robot-like errors.
+    gnss_imu_relay = Node(
+        package='pilsbot_simulation', executable='gnss_imu_relay.py', output='screen',
+        parameters=[{'use_sim_time': True,
+                     'seed': int(LaunchConfiguration('relay_seed').perform(context))}])
+
     if not cameras:
-        return [gazebo, spawn, bridge, robot]
+        return [gazebo, spawn, bridge, gnss_imu_relay, robot]
 
     image_bridge = Node(
         package='ros_gz_image', executable='image_bridge', output='screen',
@@ -181,4 +189,4 @@ def launch_setup(context):
         package='pilsbot_simulation', executable='camera_info_relay.py', output='screen',
         parameters=[{'use_sim_time': True}])
 
-    return [gazebo, spawn, bridge, image_bridge, camera_info_relay, robot]
+    return [gazebo, spawn, bridge, gnss_imu_relay, image_bridge, camera_info_relay, robot]

@@ -12,6 +12,20 @@
   gz_type_name: ignition.msgs.Clock
   direction: GZ_TO_ROS
 
+# SPIKE pilsbot/pilsbot_simulation#19: GNSS and IMU (pilsbot_description's
+# gps and imu_link sensors), noise-free; scripts/gnss_imu_relay.py adds the
+# M8/BNO085 errors and publishes /fix and /imu/data.
+- ros_topic_name: /gz/navsat
+  gz_topic_name: navsat
+  ros_type_name: sensor_msgs/msg/NavSatFix
+  gz_type_name: ignition.msgs.NavSat
+  direction: GZ_TO_ROS
+- ros_topic_name: /gz/imu
+  gz_topic_name: imu
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: ignition.msgs.IMU
+  direction: GZ_TO_ROS
+
 # OAK-D Lite (names of the Humble pilsbot_depthai mjpeg_node). Gazebo puts
 # half the stereo baseline into P[3] of the left, right and depth
 # camera_info: they go to /gz/..., and scripts/camera_info_relay.py
