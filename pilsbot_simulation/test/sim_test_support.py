@@ -9,6 +9,7 @@ import time
 
 from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
 from launch.actions import SetEnvironmentVariable
+from launch_ros.actions import Node
 
 # Keeps this run's Gazebo transport apart from any other Gazebo on the machine
 # (ROS_DOMAIN_ID is isolated by the CMake test runner), and finds this run's
@@ -38,6 +39,25 @@ def partition_actions():
     """Launch actions that put the run's Gazebo into its own partition."""
     return [SetEnvironmentVariable('IGN_PARTITION', PARTITION),
             SetEnvironmentVariable('GZ_PARTITION', PARTITION)]
+
+
+# Ground truth for the tests: the poses of the world's models and links
+# (gz's dynamic_pose/info, Pose_V) as tf2_msgs/TFMessage, the model's pose
+# under child_frame_id = the model's name ("pilsbot", base_footprint). The
+# bridged messages carry no stamps: stamp them with the sim clock on arrival.
+# Never a blocking `ign model -p` inside a timed run (pilsbot/pilsbot_simulation#15).
+GROUND_TRUTH_TOPIC = '/ground_truth/poses'
+
+
+def ground_truth_bridge(world):
+    """A parameter_bridge for the world's (its <world name>) ground truth on GROUND_TRUTH_TOPIC."""
+    gz_topic = f'/world/{world}/dynamic_pose/info'
+    return Node(
+        package='ros_gz_bridge', executable='parameter_bridge', name='ground_truth_bridge',
+        output='screen',
+        arguments=[f'{gz_topic}@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V'],
+        remappings=[(gz_topic, GROUND_TRUTH_TOPIC)],
+        parameters=[{'use_sim_time': True}])
 
 
 def processes_in_partition():

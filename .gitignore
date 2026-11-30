@@ -49,3 +49,7 @@ qtcreator-*
 
 # Catkin custom files
 CATKIN_IGNORE
+
+# Python and pytest caches
+__pycache__/
+.pytest_cache/

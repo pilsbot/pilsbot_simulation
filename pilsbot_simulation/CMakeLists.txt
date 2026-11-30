@@ -13,10 +13,14 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_sim_launch test/test_sim_launch.py)
   ament_add_pytest_test(test_bridge_config test/test_bridge_config.py)
+  ament_add_pytest_test(test_worlds test/test_worlds.py)
 
   find_package(ament_cmake_ros REQUIRED)
   # In-process ROS nodes: a ROS_DOMAIN_ID of its own.
   ament_add_ros_isolated_pytest_test(test_camera_info_relay test/test_camera_info_relay.py)
+  # Long synthetic runs of the error models (a day of GNSS at 1 Hz).
+  ament_add_ros_isolated_pytest_test(test_gnss_imu_relay test/test_gnss_imu_relay.py
+    TIMEOUT 300)
 
   # Headless Gazebo runs; they skip themselves where Gazebo is missing. Label
   # "gazebo": `colcon test --ctest-args -LE gazebo` leaves them out.
@@ -29,6 +33,11 @@ if(BUILD_TESTING)
     LABELS "launch_test;gazebo")
   # Two launches: cameras:=true and cameras:=false.
   add_launch_test(test/test_sim_cameras.launch.py
+    RUNNER "${ament_cmake_ros_DIR}/run_test_isolated.py"
+    TIMEOUT 900
+    LABELS "launch_test;gazebo")
+  # /fix and /imu/data on the flat world (citysim_block: the test below).
+  add_launch_test(test/test_sim_gnss_imu.launch.py
     RUNNER "${ament_cmake_ros_DIR}/run_test_isolated.py"
     TIMEOUT 900
     LABELS "launch_test;gazebo")
