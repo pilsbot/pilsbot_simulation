@@ -9,13 +9,17 @@
 # - gz's noise-free fix (/gz/navsat) is the antenna's ground-truth position at
 #   the world's origin, Bremen Marktplatz, x east, y north;
 # - /fix lies within the M8 error of it, and /imu/data within the BNO085's of
-#   /gz/imu (sim.launch.py's fixed sensor_seed).
+#   /gz/imu (sim.launch.py's fixed sensor_seed); the yaw drifts at the seed's
+#   gyro bias, with its sign.
 #
 # Ground truth: sim_test_support.ground_truth_bridge in the test's launch.
 from collections import deque
+import importlib.util
 import math
+from pathlib import Path
 import time
 
+from ament_index_python.packages import get_package_prefix
 import numpy as np
 import rclpy
 from rclpy.duration import Duration
@@ -39,6 +43,8 @@ ORIENTATION_COVARIANCE = [1.90e-3, 0.0, 0.0, 0.0, 1.90e-3, 0.0, 0.0, 0.0, 9.87]
 SIGMA_PER_AXIS = math.hypot(2.10, 0.30)
 GYRO_SIGMA, GYRO_BIAS = 0.01, math.radians(0.5) / 60.0
 ACCEL_SIGMA = 0.05
+# sim.launch.py's default sensor_seed, which the launch tests keep.
+SENSOR_SEED = 0
 
 # Wall-clock limit for the first messages: the robot spawns only once the
 # world has loaded (citysim: up to minutes with a cold Fuel cache).
@@ -81,6 +87,16 @@ def stamp_of(message):
 
 def yaw_of(q):
     return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+
+
+def gyro_bias_about_z(seed):
+    """Return the installed relay's gyro bias about z [rad/s] for a seed, with its sign."""
+    script = Path(get_package_prefix('pilsbot_simulation')) / 'lib' / 'pilsbot_simulation' / \
+        'gnss_imu_relay.py'
+    spec = importlib.util.spec_from_file_location('gnss_imu_relay', script)
+    relay = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(relay)
+    return float(relay.ImuError(relay.random_streams(seed)[1]).bias[2])
 
 
 class GnssImuChecks:
@@ -232,6 +248,14 @@ class GnssImuChecks:
         self.assertLess(np.abs(accel_errors).max(), 5 * ACCEL_SIGMA)
         # The yaw drifts with the gyro bias (0.5 deg/min) from the relay's
         # first IMU message on, at or after sim time 0.
-        for m, g in pairs:
-            yaw_error = math.remainder(yaw_of(m.orientation) - yaw_of(g.orientation), math.tau)
-            self.assertLessEqual(abs(yaw_error), GYRO_BIAS * stamp_of(m) + 1e-6)
+        yaw_errors = np.array([
+            math.remainder(yaw_of(m.orientation) - yaw_of(g.orientation), math.tau)
+            for m, g in pairs])
+        stamps = np.array([stamp_of(m) for m, _ in pairs])
+        self.assertTrue(np.all(np.abs(yaw_errors) <= GYRO_BIAS * stamps + 1e-6))
+        # With the bias, not against it: the drift's rate is the seed's bias.
+        bias = gyro_bias_about_z(SENSOR_SEED)
+        self.assertAlmostEqual(abs(bias), GYRO_BIAS, delta=1e-9)
+        rate = (yaw_errors[-1] - yaw_errors[0]) / (stamps[-1] - stamps[0])
+        self.assertAlmostEqual(rate, bias, delta=0.01 * GYRO_BIAS,
+                               msg=f'yaw drifts at {rate:+.3e} rad/s, the bias is {bias:+.3e}')

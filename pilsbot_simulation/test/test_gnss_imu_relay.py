@@ -327,6 +327,32 @@ def test_one_fix_per_gz_fix(ros):
     assert len(harness.fixes) == 10
 
 
+def test_fix_error_is_the_gnss_models_east_north_and_up(ros):
+    # The model's east goes to the longitude, its north to the latitude.
+    harness = ros(seed=SEED)
+    model = relay.GnssError(relay.random_streams(SEED)[0])
+    for t in range(5):
+        fix = harness.fix(100.0 + t)
+        east, north, up = model.sample(100.0 + t)
+
+        assert abs(east - north) > 0.01, 'the seed cannot tell east from north'
+        assert enu_offset(fix) == pytest.approx((east, north), abs=1e-6)
+        assert fix.altitude - 5.0 == pytest.approx(up, abs=1e-9)
+
+
+def test_imu_error_is_the_imu_models_per_axis(ros):
+    harness = ros(seed=SEED)
+    model = relay.ImuError(relay.random_streams(SEED)[1])
+    for k in range(5):
+        imu = harness.imu_sample(10.0 + 0.01 * k)
+        gyro, accel, _ = model.sample(10.0 + 0.01 * k)
+        rate, acceleration = imu.angular_velocity, imu.linear_acceleration
+
+        assert (rate.x, rate.y, rate.z - 0.2) == pytest.approx(tuple(gyro), abs=1e-12)
+        assert (acceleration.x, acceleration.y, acceleration.z - 9.8) == \
+            pytest.approx(tuple(accel), abs=1e-12)
+
+
 def test_fix_error_is_the_seeds(ros):
     def fixes(seed):
         harness = ros(seed=seed)
@@ -368,11 +394,17 @@ def test_imu_is_in_imu_link_with_the_data_sheets_covariances(ros):
         pytest.approx(ORIENTATION_COVARIANCE[:8], abs=1e-5)
 
 
-def test_imu_is_published_reliable_as_bno08x_driver_does(ros):
+@pytest.mark.parametrize('topic, publisher', [
+    ('/fix', 'fix_publisher'),         # as nmea_navsat_driver
+    ('/imu/data', 'imu_publisher'),    # as bno08x_driver
+])
+def test_published_reliable_with_depth_10_as_the_robots_drivers(ros, topic, publisher):
     harness = ros(seed=SEED)
 
-    [info] = harness.node.get_publishers_info_by_topic('/imu/data')
+    [info] = harness.node.get_publishers_info_by_topic(topic)
     assert info.qos_profile.reliability == ReliabilityPolicy.RELIABLE
+    # The graph does not carry the depth: the relay's own publisher does.
+    assert getattr(harness.relay, publisher).qos_profile.depth == 10
 
 
 def test_imu_adds_small_errors_to_the_rates_and_accelerations(ros):
@@ -397,6 +429,8 @@ def test_orientation_yaw_drifts_with_sim_time(ros):
     q = imu.orientation
     yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
 
+    # With the bias, not against it.
+    assert yaw == pytest.approx(harness.relay.imu_error.bias[2] * 100.0, rel=1e-6)
     assert abs(yaw) == pytest.approx(GYRO_BIAS * 100.0, rel=1e-6)
     assert math.hypot(q.x, q.y) < 1e-9
 

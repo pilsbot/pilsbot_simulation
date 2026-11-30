@@ -21,6 +21,8 @@ if(BUILD_TESTING)
   # Long synthetic runs of the error models (a day of GNSS at 1 Hz).
   ament_add_ros_isolated_pytest_test(test_gnss_imu_relay test/test_gnss_imu_relay.py
     TIMEOUT 300)
+  # The launch tests' ground-truth helper (sim_test_support.py).
+  ament_add_ros_isolated_pytest_test(test_sim_test_support test/test_sim_test_support.py)
 
   # Headless Gazebo runs; they skip themselves where Gazebo is missing. Label
   # "gazebo": `colcon test --ctest-args -LE gazebo` leaves them out.
