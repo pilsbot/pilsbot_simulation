@@ -62,29 +62,28 @@ MODEL = 'pilsbot'
 # spawn point (x0, x1, y0, y1). The block world ends at y = 30.
 STREETS = [(-41.3, 41.3, -3.7, 3.7), (-18.7, -11.3, -3.7, 30.0)]
 
-# From where test_3 leaves the robot (about 1.2 m east of the spawn point, in
-# the right lane). On the main road, a reversal from -0.3 to +0.3 at speed,
-# then the spike's route east and left into the north-south street (block0:
-# -0.111 at 1 m/s), and steering changes there; within the streets with the
-# robot's whole width (planned with a kinematic model, checked against ground
-# truth).
+# From where test_3 leaves the robot (about 1.4 m east of the spawn point, in
+# the right lane). On the main road, a reversal from -0.3 to +0.3 at 0.8 m/s
+# and one from -0.15 to +0.15 at 1 m/s, then the spike's left turn into the
+# north-south street (block0: -0.111 at 1 m/s), and +0.3 -> 0 there. Planned
+# with a kinematic model and driven in the sim: base_footprint stays 0.7 m or
+# more inside STREETS shrunk by the robot's radius.
 ROUTE = [
     (WAIT, 3.0),
-    (STRAIGHT, 2.0, 1.0, 0.0),
-    (TURN, 45, 0.8, -0.3),  # #22: -0.3 at 0.8 m/s, out of a straight at 1 m/s
+    (STRAIGHT, 1.5, 1.0, 0.0),
+    (TURN, 45, 0.8, -0.3),  # #22: -0.3 at 0.8 m/s
     (TURN, 90, 0.8, 0.3),
     (TURN, 45, 0.8, -0.3),
-    (STRAIGHT, 4.0, 1.0, 0.0),
+    (TURN, 15, 1.0, -0.15),  # #22: -0.15 at 1 m/s
+    (TURN, 30, 1.0, 0.15),
+    (TURN, 15, 1.0, -0.15),
     (TURN, 90, 1.0, -0.111),  # #22: 0 -> -0.111 at 1 m/s; north from here
     (STRAIGHT, 2.0, 1.0, 0.0),
-    (TURN, 30, 1.0, 0.15),
-    (TURN, 60, 1.0, -0.15),  # #22: -0.15 at 1 m/s
-    (TURN, 30, 1.0, 0.15),
     (STRAIGHT, 1.0, 0.4, 0.0),
-    (TURN, 30, 0.4, 0.3),
-    (STRAIGHT, 1.5, 0.4, 0.0),  # #22: +0.3 -> 0 at 0.4 m/s
-    (TURN, 30, 0.4, -0.3),
-    (STRAIGHT, 2.0, 0.4, 0.0),
+    (TURN, 20, 0.4, -0.3),
+    (STRAIGHT, 1.0, 0.4, 0.0),
+    (TURN, 20, 0.4, 0.3),
+    (STRAIGHT, 2.0, 0.4, 0.0),  # #22: +0.3 -> 0 at 0.4 m/s
     (WAIT, 4.0),
 ]
 
