@@ -8,11 +8,12 @@
 # the flat world's camera boxes: the blocked chassis stops dead, the driven
 # front axle jackknifes about the pivot to the end stop, the wheels spin on
 # and the odometry runs away by hundreds of degrees. Without an obstacle the
-# same commands track within millimetres of a radian. The checks below catch
+# same commands track within a few milliradians. The checks below catch
 # a runaway, a collision and wheel slip apart: steering against its command,
 # end stops, the chassis' true path against the odometry's, the odometry's
 # yaw against ground truth and its yaw rate against Gazebo's noise-free IMU,
-# and the route's ground truth against the world's free area.
+# and the route's ground truth against the world's free area; and what a
+# filter that integrates the odometry's yaw rate makes of it.
 #
 # The test class supplies ROUTE (phases below), calls setup_route(node) in
 # setUpClass (the node uses sim time; sim_test_support.ground_truth_bridge in
@@ -76,9 +77,22 @@ ROUTE_YAW_TOLERANCE_SHARE = 0.01
 # the steering moves, /odom's yaw rate is off by up to the steering rate
 # (0.75 rad/s, rms 0.24 in the first 0.5 s after a step): the controller adds
 # the steering angle's rate at once, but the front axle's from the wheels as
-# a rolling mean over 10 cycles. The pose is not affected (test_4e).
+# a rolling mean over 10 cycles (pilsbot/pils_control#8). The pose is not
+# affected (test_4e).
 YAW_RATE_RMS_TOLERANCE = 0.015
 YAW_RATE_MAX_TOLERANCE = 0.06
+# A filter that fuses /odom's yaw rate integrates it, spikes and all. The
+# rolling mean only delays the front axle's part, by about 0.09 s (10 cycles
+# of 20 ms), so the integral is off by about that delay times the change of
+# the chassis' yaw rate, and a turn's entry and exit cancel
+# (pilsbot/pils_control#8). Checked from SETTLE_TIME after each steering
+# change on: the integral against ground truth within YAW_RATE_LAG times the
+# true yaw rate, plus the route's yaw tolerance (test_4e) for the yaw turned
+# through so far. Measured: a lag of 0.09-0.12 s for each change of 0.2 rad/s
+# or more, up to 4.8 deg for one change (the reversal -0.3 -> +0.3 at 0.8 m/s,
+# 0.68 rad/s), at most 2.9 / 2.4 deg once settled and -1.1 / +0.2 deg at the
+# end of the flat / citysim_block route; at most 0.58 of the allowance.
+YAW_RATE_LAG = 0.2
 
 # Limits per phase: sim time (a stuck robot never completes a phase), and
 # wall-clock time (a stalled sim).
@@ -364,3 +378,32 @@ class RouteChecks:
         self.assert_route_driven()
         for sample in self.route_samples:
             self.assert_in_free_area(sample.true_x, sample.true_y, sample.true_z)
+
+    def test_4h_the_integrated_odometry_yaw_rate_stays_within_its_lag(self):
+        self.assert_route_driven()
+        true = np.array(sorted(self.route_true_rates))
+        odom = np.array(sorted(self.route_odom_rates))
+        self.assertGreater(len(true), 100, 'too few messages on /gz/imu')
+        odom = odom[(odom[:, 0] >= true[0, 0]) & (odom[:, 0] <= true[-1, 0])]
+        self.assertGreater(len(odom), 100, 'too few messages on /odom')
+        stamps = odom[:, 0]
+        true_at = np.interp(stamps, true[:, 0], true[:, 1])
+        dt = np.diff(stamps)
+        # Trapezoids between the /odom messages.
+        error = np.concatenate([[0.0], np.cumsum((odom[1:, 1] - true_at[1:] +
+                                                  odom[:-1, 1] - true_at[:-1]) / 2 * dt)])
+        through = np.concatenate([[0.0], np.cumsum((np.abs(true_at[1:]) +
+                                                    np.abs(true_at[:-1])) / 2 * dt)])
+        floor = ROUTE_YAW_TOLERANCE + ROUTE_YAW_TOLERANCE_SHARE * through
+        allowed = YAW_RATE_LAG * np.abs(true_at) + floor
+        changes = self.steering_changes()
+        last = np.maximum(np.searchsorted(changes, stamps, side='right') - 1, 0)
+        settled = stamps - changes[last] >= SETTLE_TIME
+        beyond = np.flatnonzero(settled & (np.abs(error) > allowed))
+        if len(beyond):
+            first = beyond[0]
+            self.fail(f'a filter integrating /odom\'s yaw rate is '
+                      f'{math.degrees(error[first]):+.1f} deg off at t {stamps[first]:.2f} s '
+                      f'(at most {math.degrees(np.max(np.abs(error[settled]))):.1f}), the true '
+                      f'yaw rate {true_at[first]:+.3f} rad/s: more than {YAW_RATE_LAG} s of lag '
+                      f'and {math.degrees(floor[first]):.1f} deg allow')
