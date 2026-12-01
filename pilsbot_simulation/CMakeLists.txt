@@ -23,6 +23,10 @@ if(BUILD_TESTING)
     TIMEOUT 300)
   # The launch tests' ground-truth helper (sim_test_support.py).
   ament_add_ros_isolated_pytest_test(test_sim_test_support test/test_sim_test_support.py)
+  # The launch tests' route checks (route_checks.py) against a kinematic
+  # stand-in for the sim: a robot that tracks, a collision, a stall.
+  ament_add_ros_isolated_pytest_test(test_route_checks test/test_route_checks.py
+    TIMEOUT 180)
 
   # Headless Gazebo runs; they skip themselves where Gazebo is missing. Label
   # "gazebo": `colcon test --ctest-args -LE gazebo` leaves them out.
