@@ -64,7 +64,8 @@ GROUND_LEVEL = 0.0
 # heading +x). The spike's failing commands (#22) at their speeds, steering
 # changes at 1 and 1.5 m/s both ways, and a reversal from -0.3 to +0.3 at
 # speed. The first turn comes where the spike's did, after 10 m: there the
-# flat world had its camera box until #22. Within 16 m of the spawn point.
+# flat world had its camera box until #22. Driven, base_footprint stays
+# within 17.3 m of the spawn point (test_4g allows 18.95).
 ROUTE = [
     (WAIT, 3.0),
     (STRAIGHT, 10.0, 1.0, 0.0),
