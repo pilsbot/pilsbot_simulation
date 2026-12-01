@@ -1,7 +1,12 @@
 <?xml version="1.0" ?>
 <!-- Default world of sim.launch.py: flat ground, and two boxes for the
-     cameras, away from the driving area around the spawn point. At Bremen
-     Marktplatz, like citysim's worlds. -->
+     cameras. At Bremen Marktplatz, like citysim's worlds.
+
+     The ground within 20 m of the spawn point (the origin) stays free of
+     anything the robot could hit, so that drive routes cannot end in a
+     collision: the boxes stood 12 m and 7 m from it, and routes that drove
+     into them looked like a steering runaway (pilsbot/pilsbot_simulation#22).
+     test/test_worlds.py checks it (sim_test_support.FLAT_CLEAR_RADIUS). -->
 <sdf version="1.8">
   <world name="flat">
     <physics name="1ms" type="ignored">
@@ -53,22 +58,25 @@
       </link>
     </model>
 
+    <!-- Outside the free area, and beyond the depth camera's 20 m. box_ahead
+         is twice as far as before #22 and twice the size, so it looks as
+         large from the spawn point as before. -->
     <model name="box_ahead">
       <static>true</static>
-      <pose>12 1.5 0.5 0 0 0.3</pose>
+      <pose>24 3 1 0 0 0.3</pose>
       <link name="link">
-        <collision name="c"><geometry><box><size>1 1 1</size></box></geometry></collision>
-        <visual name="v"><geometry><box><size>1 1 1</size></box></geometry>
+        <collision name="c"><geometry><box><size>2 2 2</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>2 2 2</size></box></geometry>
           <material><ambient>0.8 0.2 0.2 1</ambient><diffuse>0.8 0.2 0.2 1</diffuse></material>
         </visual>
       </link>
     </model>
     <model name="box_left">
       <static>true</static>
-      <pose>4 6 0.5 0 0 0</pose>
+      <pose>13 19 1 0 0 0</pose>
       <link name="link">
-        <collision name="c"><geometry><box><size>1 1 1</size></box></geometry></collision>
-        <visual name="v"><geometry><box><size>1 1 1</size></box></geometry>
+        <collision name="c"><geometry><box><size>2 2 2</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>2 2 2</size></box></geometry>
           <material><ambient>0.2 0.2 0.8 1</ambient><diffuse>0.2 0.2 0.8 1</diffuse></material>
         </visual>
       </link>
