@@ -91,6 +91,8 @@ ROUTE = [
 # minutes with a cold one; the sim runs well below real time.
 ACTIVE_TIMEOUT = 600.0
 MOTION_TIMEOUT = 300.0
+# Ground truth arrives at the scene broadcaster's 60 Hz of sim time.
+FRESH_TIMEOUT = 10.0
 
 
 @unittest.skipIf(citysim_unavailable() is not None, citysim_unavailable())
@@ -163,9 +165,13 @@ class TestSimCitysim(GnssImuChecks, RouteChecks, unittest.TestCase):
         """(x, y, z, yaw) of the robot in the world, from ground truth."""
         self.assertTrue(self.spin_until(lambda: self.ground_truth.latest(MODEL) is not None, 30.0),
                         f'no ground truth of {MODEL}')
-        # The truth of the moment, not one from before a stop.
+        # The truth of the moment, not one from before a stop: two more
+        # messages, so that one was sent after this call.
         received = self.ground_truth.received
-        self.spin_until(lambda: self.ground_truth.received > received + 1, 10.0)
+        self.assertTrue(
+            self.spin_until(lambda: self.ground_truth.received > received + 1, FRESH_TIMEOUT),
+            f'no fresh ground truth of {MODEL} within {FRESH_TIMEOUT} s: '
+            f'{self.ground_truth.received - received} message(s) since the last')
         pose = self.ground_truth.latest(MODEL).transform
         t = pose.translation
         return t.x, t.y, t.z, yaw_of(pose.rotation)

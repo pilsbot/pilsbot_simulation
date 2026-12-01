@@ -39,7 +39,7 @@ from sensor_msgs.msg import JointState
 from tf2_msgs.msg import TFMessage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from route_checks import RouteChecks, STRAIGHT, TURN, WAIT  # noqa: E402, I100
+from route_checks import RouteChecks, STRAIGHT, TURN, WAIT, yaw_of  # noqa: E402, I100
 from sim_test_support import FLAT_CLEAR_RADIUS, gazebo_unavailable, ground_truth_bridge, \
     NothingLeftBehind, partition_actions, ROBOT_RADIUS, sim_launch_file  # noqa: E402, I100
 
@@ -103,10 +103,6 @@ def generate_test_description():
         ground_truth_bridge('flat'),
         launch_testing.actions.ReadyToTest(),
     ])
-
-
-def yaw_of(q):
-    return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
 
 
 class TestSimDrive(RouteChecks, unittest.TestCase):
