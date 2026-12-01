@@ -179,7 +179,7 @@ class FakeRobot:
 
 
 def route_case(route, free_radius=50.0):
-    """A test case class with RouteChecks on route, like the launch tests'."""
+    """Return a test case class with RouteChecks on route, like the launch tests'."""
 
     class Case(RouteChecks, unittest.TestCase):
         ROUTE = route
@@ -260,6 +260,7 @@ def test_a_collision_fails_the_checks_that_tell_it_apart(robot):
                failures['test_4e_the_odometry_yaw_matches_ground_truth'])
     assert '/odom yaw rate against /gz/imu' in \
         failures['test_4f_the_odometry_yaw_rate_matches_the_true_yaw_rate'][0]
+    assert 'a filter integrating /odom\'s yaw rate is' in failures[INTEGRATED][0]
     true_path = path_length([s.true_x for s in case.route_samples],
                             [s.true_y for s in case.route_samples])
     assert true_path == pytest.approx(WALL, abs=0.05)
@@ -297,7 +298,7 @@ def sample(t, command, steering=None, x=0.0, y=0.0):
 
 
 def steering_step(change=5.0, until=10.0):
-    """Samples at 50 Hz: command 0, then 0.3 from change on; the steering follows at once."""
+    """Return samples at 50 Hz: command 0, then 0.3 from change on, the steering at once."""
     return [sample(t, 0.0 if t < change else 0.3) for t in np.arange(0.0, until, 0.02)]
 
 
@@ -318,6 +319,44 @@ def test_the_yaw_rate_check_leaves_out_the_steering_settling_after_a_change(
             case.test_4f_the_odometry_yaw_rate_matches_the_true_yaw_rate()
     else:
         case.test_4f_the_odometry_yaw_rate_matches_the_true_yaw_rate()
+
+
+def turn_and_back(odom_rate):
+    """Return the 4h check on a 0.5 rad/s turn from 5 to 15 s, /odom at odom_rate(t, true)."""
+    samples = [sample(t, 0.3 if 5.0 <= t < 15.0 else 0.0) for t in np.arange(0.0, 25.0, 0.02)]
+    true = [(t, 0.5 if 5.0 <= t < 15.0 else 0.0) for t in np.arange(0.0, 25.0, 0.01)]
+    odom = [(t, odom_rate(t, rate)) for t, rate in true]
+    return synthetic_case(samples, odom, true)(INTEGRATED)
+
+
+INTEGRATED = 'test_4h_the_integrated_odometry_yaw_rate_stays_within_its_lag'
+
+
+def true_rate_at(t):
+    return 0.5 if 5.0 <= t < 15.0 else 0.0
+
+
+def test_the_integrated_yaw_rate_may_lag_by_the_rolling_mean():
+    # pilsbot/pils_control#8: the front axle's yaw rate as a rolling mean over
+    # 10 cycles of 20 ms is about 0.09 s late; entering and leaving the turn
+    # cancel.
+    case = turn_and_back(lambda t, rate: true_rate_at(t - 0.09))
+
+    case.test_4h_the_integrated_odometry_yaw_rate_stays_within_its_lag()
+
+
+@pytest.mark.parametrize('odom_rate, at', [
+    # The steering rate's spike does not cancel: 0.75 rad/s for 0.5 s, 21 deg.
+    (lambda t, rate: rate + (0.75 if 5.0 <= t < 5.5 else 0.0), 't 7.'),
+    # A bias of 0.01 rad/s: 14 deg over the 25 s.
+    (lambda t, rate: rate + 0.01, ''),
+], ids=['spike', 'bias'])
+def test_the_integrated_yaw_rate_fails_beyond_its_lag(odom_rate, at):
+    case = turn_and_back(odom_rate)
+
+    with pytest.raises(AssertionError,
+                       match=r'integrating /odom.s yaw rate is .* deg off at ' + at):
+        case.test_4h_the_integrated_odometry_yaw_rate_stays_within_its_lag()
 
 
 @pytest.mark.parametrize('beyond, fails', [(OVERSHOOT - 0.001, False), (OVERSHOOT + 0.001, True)])
