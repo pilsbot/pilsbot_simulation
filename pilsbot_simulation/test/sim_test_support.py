@@ -19,6 +19,16 @@ from tf2_msgs.msg import TFMessage
 PARTITION = f'pilsbot_sim_test_{os.getpid()}'
 
 
+# The flat world keeps the ground within this distance [m] of its spawn point
+# free of anything the robot could hit (worlds/flat.sdf, test_worlds.py), so
+# that routes on it cannot end in a collision (pilsbot/pilsbot_simulation#22).
+FLAT_CLEAR_RADIUS = 20.0
+# The farthest any collision of the robot reaches from base_footprint [m]
+# (pilsbot_description): the front frame bar's ends 0.84 m, a front wheel
+# 1.0 m at a steering end stop.
+ROBOT_RADIUS = 1.05
+
+
 def gazebo_unavailable():
     """Why this machine cannot run the test, or None."""
     if os.environ.get('PILSBOT_SKIP_GAZEBO_TESTS', '') not in ('', '0'):
