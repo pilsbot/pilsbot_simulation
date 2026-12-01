@@ -3,7 +3,8 @@
 # ENU, x east, y north, heading 0. They load the systems that the robot's
 # navsat and imu sensors (pilsbot_description) need to publish. The flat
 # world keeps the ground around its spawn point free
-# (pilsbot/pilsbot_simulation#22).
+# (pilsbot/pilsbot_simulation#22): every collision counts, also one in a
+# nested model, and an <include>d model fails the check until it is resolved.
 import importlib.util
 import math
 from pathlib import Path
@@ -77,7 +78,11 @@ def test_the_world_loads_the_navsat_and_imu_systems(name):
 
 def planar_pose(element):
     """(x, y, yaw) of an element's <pose> (x y z roll pitch yaw), relative to its parent."""
-    values = [float(v) for v in (element.findtext('pose') or '0 0 0 0 0 0').split()]
+    pose = element.find('pose')
+    if pose is not None and pose.get('relative_to') not in (None, ''):
+        raise AssertionError(f'{element.tag} {element.get("name")}: a pose relative_to '
+                             f'"{pose.get("relative_to")}" is not placed by this test')
+    values = [float(v) for v in (pose.text if pose is not None else '0 0 0 0 0 0').split()]
     return values[0], values[1], values[5]
 
 
@@ -88,12 +93,25 @@ def compose(parent, child):
             y + cx * math.sin(yaw) + cy * math.cos(yaw), yaw + cyaw)
 
 
+def fail_on_includes(element, where):
+    for include in element.findall('include'):
+        raise AssertionError(f'{where}: <include> of {include.findtext("uri")} is not placed '
+                             'by this test; resolve it here or list the model in the world')
+
+
 def collision_circles(world):
     """(model, x, y, radius): a circle in the ground plane around each collision."""
+    fail_on_includes(world, world.get('name'))
     circles = []
-    for model in world.findall('model'):
+
+    def walk(model, parent, prefix):
+        name = prefix + model.get('name')
+        fail_on_includes(model, name)
+        pose = compose(parent, planar_pose(model))
+        for nested in model.findall('model'):
+            walk(nested, pose, name + '::')
         for link in model.findall('link'):
-            link_pose = compose(planar_pose(model), planar_pose(link))
+            link_pose = compose(pose, planar_pose(link))
             for collision in link.findall('collision'):
                 x, y, _ = compose(link_pose, planar_pose(collision))
                 [shape] = list(collision.find('geometry'))
@@ -105,8 +123,11 @@ def collision_circles(world):
                 elif shape.tag in ('cylinder', 'sphere'):
                     radius = float(shape.findtext('radius'))
                 else:
-                    raise AssertionError(f'{model.get("name")}: no footprint for <{shape.tag}>')
-                circles.append((model.get('name'), x, y, radius))
+                    raise AssertionError(f'{name}: no footprint for <{shape.tag}>')
+                circles.append((name, x, y, radius))
+
+    for model in world.findall('model'):
+        walk(model, (0.0, 0.0, 0.0), '')
     return circles
 
 
@@ -145,8 +166,9 @@ def box(name, pose, size='2 2 2', link_pose='0 0 0 0 0 0'):
 
 
 def test_a_box_is_a_circle_around_its_footprint_and_the_ground_is_left_out():
-    [(name, x, y, radius)] = collision_circles(world_of(GROUND + box('b', '3 4 1 0 0 0.3',
-                                                                      size='2 4 2')))
+    world = world_of(GROUND + box('b', '3 4 1 0 0 0.3', size='2 4 2'))
+
+    [(name, x, y, radius)] = collision_circles(world)
 
     assert name == 'b'
     assert (x, y) == pytest.approx((3, 4))
