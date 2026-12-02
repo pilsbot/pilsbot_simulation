@@ -6,7 +6,7 @@ Gazebo Classic is not supported.
 
 ## Requirements
 
-Gazebo Fortress with `ros-humble-ros-gz`, `ros-humble-gz-ros2-control` and `ros-humble-image-transport-plugins` (apt), and the Humble Pilsbot stack (`pilsbot_bringup`, `pilsbot_hw_ros`, `pils_control`, `pilsbot_description`, `teleop_acker_joy`) with `citysim` (its `humble` branch). `colcon build --packages-up-to pilsbot_simulation` builds the Pilsbot packages it needs, `pilsbot_driver` and `citysim` included.
+Gazebo Fortress with `ros-humble-ros-gz` and `ros-humble-image-transport-plugins` (apt), the `gz_ros2_control` plugin from the Pilsbot fork [pilsbot/gz_ros2_control](https://github.com/pilsbot/gz_ros2_control) (its `humble` branch), and the Humble Pilsbot stack (`pilsbot_bringup`, `pilsbot_hw_ros`, `pils_control`, `pilsbot_description`, `teleop_acker_joy`) with `citysim` (its `humble` branch). The workspace's `src/desktop.repos` pins the fork; its build shadows the apt package `ros-humble-gz-ros2-control`, which stays installed for the fork's build dependencies. Don't run the sim on the apt plugin: 0.7.21 waits forever for `robot_description` when robot_state_publisher's answer is lost, and the sim start hangs at random (pilsbot/pilsbot_simulation#26; the [workspace README](https://github.com/pilsbot/pilsbot_vscode_ws/tree/humble#simulation) shows which plugin a running sim loaded). `colcon build --packages-up-to pilsbot_simulation` builds the Pilsbot packages it needs, `pilsbot_driver`, `citysim` and `gz_ros2_control` included.
 
 ## Run
 
